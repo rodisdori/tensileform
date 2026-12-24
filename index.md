@@ -141,17 +141,39 @@ The built-in tiles are kept in a collection called **TensileForm Tiles**. Edit a
 - **Rib thickness**, **Rib offset**, **Even**, **Relative**, **Boundary** (Ribs).
 - **Smooth shading**, **Rebuild** (reads the tile again), **Detach** (makes it a plain mesh).
 
-**Weight formulas.** The Weight field fills a vertex group called `tf_weight` with values from 0 to 1, which modifiers can use. On Split panels it drives the Smooth modifier: empty means even smoothing; a formula varies it across the form, and the Smooth modifier’s Factor sets the amount. Pick a preset from the arrow next to the field, or type your own:
+**Weight formulas.** The Weight field fills a vertex group called `tf_weight` with values from 0 to 1, which modifiers can use. On Split panels the Smooth modifier’s Factor sets the overall amount. Pick a preset from the arrow next to the field, or type your own:
 
 | Write | Meaning |
 | --- | --- |
 | x y z | Position in metres |
-| rx ry rz | Position from 0 to 1 across the form |
+| rx ry rz | Position from 0 to 1 across the panel object |
 | nx ny nz | Direction of the surface (its normal) |
 | slope | 0 flat, 1 vertical |
 | abs sqrt sin cos tan exp log min max clip where floor, pi | Functions and π |
 
-Examples: `abs(0.5-rz)*2` strongest at top and bottom; `rz` rising; `slope` steep parts; `sin(rx*pi*6)*0.5+0.5` waves.
+**What the weight does.** Each point gets a value from 0 to 1. A modifier that uses the `tf_weight` group has its full effect where the weight is 1 and no effect where it is 0. Values below 0 count as 0, and values above 1 count as 1.
+
+- **Split Panels** come with a Smooth modifier already linked to the group: 1 means fully smoothed, 0 means the panel stays flat.
+- **Frame and tile styles** fill the group too, but none of their modifiers use it yet. Add a modifier that has a Vertex Group field (Displace, Solidify, Smooth and others) and pick `tf_weight` there.
+- Frame panels get one value per point. Split, tile and rib panels get one value per panel, measured at its centre, so each panel or tile is treated as a whole.
+
+**The presets** (the arrow next to the Weight field):
+
+| Preset | Formula | Weight 1 (full effect) | Weight 0 (no effect) |
+| --- | --- | --- | --- |
+| Top & Bottom | `abs(0.5-rz)*2` | The lowest and the highest parts | Halfway up |
+| Rising | `rz` | The highest part | The lowest part, growing evenly with height in between |
+| Facing Up | `clip(nz,0,1)` | Parts that face straight up | Vertical parts and parts that face down |
+| Steep | `slope` | Vertical parts | Flat parts |
+| Centre Fade | `1-clip(sqrt((rx-0.5)**2+(ry-0.5)**2)*2,0,1)` | The centre, seen from above | The middle of each side and the corners |
+| Ripples | `sin(sqrt((rx-0.5)**2+(ry-0.5)**2)*pi*10)*0.5+0.5` | Rings around the centre, seen from above | The rings in between |
+| Waves | `sin(rx*pi*6)*0.5+0.5` | Three soft bands running across X | The bands in between |
+| Diagonal | `(rx+ry)/2` | The corner where X and Y are largest | The opposite corner, growing evenly in between |
+| Stripes | `floor(rx*8)%2` | Four sharp stripes across X | The four stripes in between |
+
+**None (no weight group)** clears the field and removes the group, so the modifiers act evenly everywhere.
+
+**Writing your own.** Combine the variables and functions above with `+ - * /`, `**` (power) and `%` (remainder). Comparisons work too: `where(slope>0.5, 1, 0)` gives 1 on steep parts and 0 elsewhere. `rx`, `ry` and `rz` run from 0 to 1 across the panel object, whatever its size. The direction values (`nx ny nz`, `slope`) always come from the form's own surface, even with Flip side on. If a formula has a mistake, the panel settings show what is wrong (for example *formula: unknown name 'q'*) and the weights are not updated until you fix it.
 
 **Heavy panels.** The panel settings show about how many vertices the panel will have in the viewport. Panels over 250,000 update when you stop editing instead of while you drag. To stop very heavy panels from building at all, turn on the size limit in the add-on’s preferences.
 
