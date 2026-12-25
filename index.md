@@ -2,6 +2,10 @@
 
 Version 1.0.0 · Blender 5.0 or newer
 
+<p><a href="https://rodis3d.gumroad.com/l/tensileform" style="display:inline-block;background:#0000ff;color:#ffffff;padding:12px 22px;border-radius:10px;font-weight:600;text-decoration:none;">Get TensileForm on Gumroad</a></p>
+
+Pay what you want · Blender 5.0+ · full source (GPL)
+
 ## What TensileForm does
 
 TensileForm shapes shells, vaults, membranes and tensile roofs in Blender, live. You draw a coarse mesh called the **cage**, choose where it is supported, and the add-on relaxes a smooth surface, the **form**, between those supports while you edit.
@@ -298,3 +302,7 @@ Open Edit > Preferences > Add-ons and expand TensileForm. The page holds:
 | Free-edge cable | 3 |
 | Tile orientation | Aligned |
 | Panel size limit | Off |
+
+---
+
+Don't have TensileForm yet? [Get it on Gumroad](https://rodis3d.gumroad.com/l/tensileform) (pay what you want).
